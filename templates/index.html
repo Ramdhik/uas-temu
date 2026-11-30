@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pencarian Film - Kelompok 10</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #222; }
+    h1 { margin-bottom: 4px; }
+    .subtitle { color: #666; margin-top: 0; }
+    form { background: #f5f5f5; padding: 16px; border-radius: 8px; }
+    input[type="text"] { width: 100%; padding: 10px; font-size: 16px; box-sizing: border-box; }
+    .options { margin: 12px 0; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
+    button { padding: 10px 24px; font-size: 16px; cursor: pointer; }
+    .hint { color: #666; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top; }
+    th { background: #eee; }
+    td.center { text-align: center; white-space: nowrap; }
+    summary { cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <h1>Pencarian Film</h1>
+  <p class="subtitle">Sistem Temu Kembali Informasi - Kelompok 10 (100 plot film berbahasa Indonesia)</p>
+
+  <!-- ===================== FORM PENCARIAN ===================== -->
+  <form method="get" action="/">
+    <input type="text" name="query" value="{{ query }}" placeholder="Masukkan query..." autofocus>
+
+    <div class="options">
+      <span>
+        Metode:
+        {% for key, label in methods.items() %}
+          <label>
+            <input type="radio" name="method" value="{{ key }}" {% if method == key %}checked{% endif %}>
+            {{ label }}
+          </label>
+        {% endfor %}
+      </span>
+
+      <label>
+        Jumlah hasil:
+        <select name="top_k">
+          {% for choice in top_k_choices %}
+            <option value="{{ choice }}" {% if top_k == choice %}selected{% endif %}>Top-{{ choice }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+
+    <button type="submit">Search</button>
+  </form>
+
+  <p class="hint">
+    Contoh query VSM: <code>petualangan luar angkasa robot alien</code><br>
+    Contoh query Boolean: <code>antariksa AND NOT jupiter</code>, <code>robot OR alien</code>
+  </p>
+
+  <!-- ===================== HASIL PENCARIAN ===================== -->
+  {% if search_result %}
+    <h2>Hasil untuk "{{ query }}"</h2>
+
+    <p>
+      Metode: <b>{{ methods[method] }}</b><br>
+      Ditemukan <b>{{ search_result.total_found }}</b> dokumen,
+      menampilkan {{ search_result.results | length }} teratas (Top-{{ top_k }}).
+      {% if method == "vsm" %}
+        <br>Term query setelah preprocessing:
+        <code>{{ search_result.query_terms | join(", ") or "(kosong)" }}</code>
+      {% else %}
+        <br>Boolean Retrieval tidak menghitung skor, jadi hasil diurutkan berdasarkan ID dokumen.
+      {% endif %}
+    </p>
+
+    {% if search_result.results %}
+      <table>
+        <tr>
+          <th>Rank</th>
+          <th>ID</th>
+          <th>Judul</th>
+          <th>Tahun</th>
+          <th>Skor</th>
+          <th>Plot</th>
+        </tr>
+        {% for result in search_result.results %}
+          <tr>
+            <td class="center">{{ result.rank }}</td>
+            <td class="center">{{ result.id }}</td>
+            <td>{{ result.judul }}</td>
+            <td class="center">{{ result.tahun }}</td>
+            <td class="center">
+              {% if result.score is none %}-{% else %}{{ "%.4f" | format(result.score) }}{% endif %}
+            </td>
+            <td>
+              <details>
+                <summary>{{ result.snippet }}</summary>
+                <p>{{ result.plot }}</p>
+              </details>
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p><b>Tidak ada dokumen yang cocok dengan query.</b></p>
+    {% endif %}
+  {% endif %}
+
+</body>
+</html>
