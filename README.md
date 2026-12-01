@@ -9,7 +9,7 @@ Kodenya dipindahkan dari notebook `Preprocessing_Project_Akhir_Kelompok_10.ipynb
 ## Cara menjalankan
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python app.py
 ```
 
