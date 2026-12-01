@@ -95,4 +95,5 @@ class SearchEngine:
             "score": score,
             "snippet": doc["plot"][:SNIPPET_LENGTH] + "...",
             "plot": doc["plot"],
+            "image": doc.get("image") or "",
         }
